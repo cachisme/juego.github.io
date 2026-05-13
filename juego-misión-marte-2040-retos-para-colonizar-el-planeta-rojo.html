@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Marte 2040: Retos para Colonizar el Planeta Rojo</title>
+    <style>
+        :root {
+            --color-lab: #f0f8ff;
+            --color-colony: #fff5e6;
+            --color-tower: #f5f5f5;
+            --color-primary: #2E8B57;
+            --color-secondary: #4682B4;
+            --color-accent: #CD853F;
+            --color-text: #333333;
+            --color-correct: #4CAF50;
+            --color-incorrect: #F44336;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+            color: var(--color-text);
+            overflow: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-info {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+        }
+
+        .room-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .room {
+            flex: 1;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .room.active {
+            display: block;
+        }
+
+        .room-1 {
+            background-color: var(--color-lab);
+            border: 3px solid var(--color-primary);
+        }
+
+        .room-2 {
+            background-color: var(--color-colony);
+            border: 3px solid var(--color-accent);
+        }
+
+        .room-3 {
+            background-color: var(--color-tower);
+            border: 3px solid var(--color-secondary);
+        }
+
+        .room-title {
+            text-align: center;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .challenge {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            display: none;
+        }
+
+        .challenge.active {
+            display: block;
+        }
+
+        .challenge-title {
+            font-weight: bold;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+
+        .challenge-question {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .option:hover {
+            background-color: #e9e9e9;
+        }
+
+        .option.correct {
+            background-color: var(--color-correct);
+            color: white;
+            border-color: var(--color-correct);
+        }
+
+        .option.incorrect {
+            background-color: var(--color-incorrect);
+            color: white;
+            border-color: var(--color-incorrect);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 1px solid var(--color-correct);
+            color: var(--color-correct);
+        }
+
+        .feedback.incorrect {
+            background-color: rgba(244, 67, 54, 0.2);
+            border: 1px solid var(--color-incorrect);
+            color: var(--color-incorrect);
+        }
+
+        .feedback.visible {
+            display: block;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #1E5B37;
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .final-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--color-primary);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .final-screen h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .final-screen p {
+            font-size: 20px;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+
+        .final-screen .score {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .final-screen .time {
+            font-size: 24px;
+            margin-bottom: 40px;
+        }
+
+        .final-screen button {
+            background-color: white;
+            color: var(--color-primary);
+        }
+
+        .final-screen button:hover {
+            background-color: #f0f0f0;
+        }
+
+        .timer {
+            font-size: 18px;
+            color: white;
+            background-color: var(--color-accent);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .score {
+            font-size: 18px;
+            color: white;
+            background-color: var(--color-secondary);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .bloom-level {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Misión Marte 2040</h1>
+            <div class="game-info">
+                <span class="score">Puntuación: <span id="score">0</span></span>
+                <span class="timer">Tiempo: <span id="timer">00:00</span></span>
+            </div>
+        </header>
+
+        <div class="room-container">
+            <!-- Sala 1: Laboratorio de Biología -->
+            <div class="room room-1 active" id="room-1">
+                <h2 class="room-title">🧪 Sala 1: Laboratorio de Biología</h2>
+                <p>Resuelve estos retos sobre el ciclo del agua, la fotosíntesis y la atmósfera para activar el sistema de soporte vital de la astronave.</p>
+
+                <!-- Retos de la Sala 1 -->
+                <div class="challenge active" id="challenge-1-1">
+                    <h3 class="challenge-title">Reto 1: Ciclo del Agua</h3>
+                    <p class="challenge-question">¿Cuál de los siguientes procesos NO forma parte del ciclo del agua?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '1-1', 'C')">
+                            A) Evaporación
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-1', 'C')">
+                            B) Condensación
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-1', 'C')">
+                            C) Fotosíntesis
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-1', 'C')">
+                            D) Precipitación
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-1-1">
+                        <p><strong>¡Incorrecto!</strong> La fotosíntesis no es parte del ciclo del agua, pero sí está relacionada con el ciclo del carbono. El ciclo del agua incluye evaporación, condensación, precipitación y escorrentía.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 3 - La hidrosfera).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-1-1">
+                        <p><strong>¡Correcto!</strong> La fotosíntesis no forma parte del ciclo del agua, pero es clave en el ciclo del carbono.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 3 - La hidrosfera).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 1 (Conocimiento)</div>
+                </div>
+
+                <div class="challenge" id="challenge-1-2">
+                    <h3 class="challenge-title">Reto 2: Fotosíntesis</h3>
+                    <p class="challenge-question">¿Cuál es la ecuación química de la fotosíntesis?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '1-2', 'B')">
+                            A) O₂ + Glucosa → CO₂ + H₂O + Energía
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-2', 'B')">
+                            B) CO₂ + H₂O + Luz → O₂ + Glucosa
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-2', 'B')">
+                            C) CO₂ + O₂ → Glucosa + H₂O
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-2', 'B')">
+                            D) Glucosa + O₂ → CO₂ + H₂O + Energía
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-1-2">
+                        <p><strong>¡Incorrecto!</strong> La fotosíntesis es el proceso por el cual las plantas convierten CO₂ y agua en oxígeno y glucosa usando la luz solar.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 2 - La biosfera).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-1-2">
+                        <p><strong>¡Correcto!</strong> La ecuación de la fotosíntesis es CO₂ + H₂O + Luz → O₂ + Glucosa.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 2 - La biosfera).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 1 (Conocimiento)</div>
+                </div>
+
+                <div class="challenge" id="challenge-1-3">
+                    <h3 class="challenge-title">Reto 3: Atmósfera Terrestre</h3>
+                    <p class="challenge-question">¿Cuál es el gas más abundante en la atmósfera terrestre?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '1-3', 'A')">
+                            A) Nitrógeno (N₂)
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-3', 'A')">
+                            B) Oxígeno (O₂)
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-3', 'A')">
+                            C) Dióxido de carbono (CO₂)
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-3', 'A')">
+                            D) Argón (Ar)
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-1-3">
+                        <p><strong>¡Incorrecto!</strong> El nitrógeno (N₂) representa aproximadamente el 78% de la atmósfera terrestre.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 4 - La atmósfera).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-1-3">
+                        <p><strong>¡Correcto!</strong> El nitrógeno (N₂) es el gas más abundante en la atmósfera terrestre.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 4 - La atmósfera).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 1 (Conocimiento)</div>
+                </div>
+
+                <div class="challenge" id="challenge-1-4">
+                    <h3 class="challenge-title">Reto 4: Comparación de Atmósferas</h3>
+                    <p class="challenge-question">¿Qué diferencia principal hay entre la atmósfera de la Tierra y la de Marte?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '1-4', 'C')">
+                            A) La atmósfera de Marte tiene más oxígeno.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-4', 'C')">
+                            B) La atmósfera de la Tierra es más delgada.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-4', 'C')">
+                            C) La atmósfera de Marte está compuesta principalmente por CO₂.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-4', 'C')">
+                            D) La atmósfera de Marte tiene más nitrógeno.
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-1-4">
+                        <p><strong>¡Incorrecto!</strong> La atmósfera de Marte está compuesta en un 95% por CO₂, mientras que la de la Tierra tiene solo un 0.04% de CO₂.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 4 - La atmósfera).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-1-4">
+                        <p><strong>¡Correcto!</strong> La atmósfera de Marte está compuesta principalmente por CO₂ (95%), mientras que la de la Tierra tiene principalmente nitrógeno (78%) y oxígeno (21%).</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 4 - La atmósfera).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 2 (Comprensión)</div>
+                </div>
+
+                <div class="challenge" id="challenge-1-5">
+                    <h3 class="challenge-title">Reto 5: Importancia de la Atmósfera</h3>
+                    <p class="challenge-question">¿Por qué es importante la atmósfera para la vida en la Tierra?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '1-5', 'D')">
+                            A) Porque nos proporciona comida.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-5', 'D')">
+                            B) Porque nos da luz solar directa.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-5', 'D')">
+                            C) Porque nos permite ver las estrellas.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '1-5', 'D')">
+                            D) Porque protege de la radiación solar y regula el clima.
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-1-5">
+                        <p><strong>¡Incorrecto!</strong> La atmósfera protege de la radiación solar dañina, regula el clima y mantiene las condiciones necesarias para la vida.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 4 - La atmósfera).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-1-5">
+                        <p><strong>¡Correcto!</strong> La atmósfera protege de la radiación solar, regula el clima y mantiene las condiciones necesarias para la vida en la Tierra.</p>
+                        <p><strong>Conexión curricular:</strong> Biología y Geología - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 4 - La atmósfera).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 2 (Comprensión)</div>
+                </div>
+
+                <div class="navigation">
+                    <button id="prev-1" disabled>Anterior</button>
+                    <button id="next-1" onclick="nextChallenge('1')">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Sala 2: La Colonia -->
+            <div class="room room-2" id="room-2">
+                <h2 class="room-title">🏗️ Sala 2: La Colonia</h2>
+                <p>Resuelve estos retos sobre eficiencia energética, química del agua y energías renovables para activar el sistema de energía de la astronave.</p>
+
+                <div class="challenge active" id="challenge-2-1">
+                    <h3 class="challenge-title">Reto 1: Eficiencia Energética</h3>
+                    <p class="challenge-question">¿Cuál de las siguientes acciones NO mejora la eficiencia energética en una colonia marciana?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '2-1', 'C')">
+                            A) Usar paneles solares para generar electricidad.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-1', 'C')">
+                            B) Aislar térmicamente los invernaderos.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-1', 'C')">
+                            C) Dejar las luces encendidas todo el día.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-1', 'C')">
+                            D) Reciclar el agua para su reutilización.
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-2-1">
+                        <p><strong>¡Incorrecto!</strong> Dejar las luces encendidas todo el día es un desperdicio de energía. La eficiencia energética se mejora reduciendo el consumo innecesario.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 5 - Energía).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-2-1">
+                        <p><strong>¡Correcto!</strong> Dejar las luces encendidas todo el día no mejora la eficiencia energética; de hecho, la reduce.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 5 - Energía).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 2 (Comprensión)</div>
+                </div>
+
+                <div class="challenge" id="challenge-2-2">
+                    <h3 class="challenge-title">Reto 2: Química del Agua</h3>
+                    <p class="challenge-question">¿Cuál de las siguientes reacciones químicas se utiliza para producir agua en Marte?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '2-2', 'A')">
+                            A) CO₂ + 4H₂ → CH₄ + 2H₂O (Reacción de Sabatier)
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-2', 'A')">
+                            B) 2H₂ + O₂ → 2H₂O
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-2', 'A')">
+                            C) H₂O → H₂ + O₂
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-2', 'A')">
+                            D) CO₂ + H₂O → H₂CO₃
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-2-2">
+                        <p><strong>¡Incorrecto!</strong> La reacción de Sabatier (CO₂ + 4H₂ → CH₄ + 2H₂O) se utiliza para producir agua y metano en Marte.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 3 - Reacciones químicas).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-2-2">
+                        <p><strong>¡Correcto!</strong> La reacción de Sabatier (CO₂ + 4H₂ → CH₄ + 2H₂O) es clave para producir agua en Marte.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 3 - Reacciones químicas).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 2 (Comprensión)</div>
+                </div>
+
+                <div class="challenge" id="challenge-2-3">
+                    <h3 class="challenge-title">Reto 3: Energías Renovables</h3>
+                    <p class="challenge-question">¿Cuál de las siguientes fuentes de energía NO es renovable?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '2-3', 'D')">
+                            A) Energía solar
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-3', 'D')">
+                            B) Energía eólica
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-3', 'D')">
+                            C) Energía hidráulica
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-3', 'D')">
+                            D) Energía nuclear (fisión)
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-2-3">
+                        <p><strong>¡Incorrecto!</strong> La energía nuclear (fisión) no es renovable, ya que depende de minerales como el uranio, que son finitos.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 5 - Energía).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-2-3">
+                        <p><strong>¡Correcto!</strong> La energía nuclear (fisión) no es renovable, a diferencia de la solar, eólica o hidráulica.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 5 - Energía).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 1 (Conocimiento)</div>
+                </div>
+
+                <div class="challenge" id="challenge-2-4">
+                    <h3 class="challenge-title">Reto 4: Aplicación de Energías Renovables</h3>
+                    <p class="challenge-question">En una colonia en Marte, ¿qué combinación de fuentes de energía sería la más eficiente?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '2-4', 'B')">
+                            A) Solo energía nuclear.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-4', 'B')">
+                            B) Energía solar + energía eólica + energía nuclear.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-4', 'B')">
+                            C) Solo energía de combustibles fósiles.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-4', 'B')">
+                            D) Solo energía hidráulica.
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-2-4">
+                        <p><strong>¡Incorrecto!</strong> En Marte, la combinación de energía solar, eólica y nuclear sería la más eficiente, ya que cada una tiene ventajas en diferentes situaciones.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 5 - Energía).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-2-4">
+                        <p><strong>¡Correcto!</strong> La combinación de energía solar, eólica y nuclear sería la más eficiente en Marte, ya que aprovecha las ventajas de cada fuente.</p>
+                        <p><strong>Conexión curricular:</strong> Física y Química - Competencia en ciencia, tecnología e ingeniería (Decreto 175/2022: Bloque 5 - Energía).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 3 (Aplicación)</div>
+                </div>
+
+                <div class="challenge" id="challenge-2-5">
+                    <h3 class="challenge-title">Reto 5: Modelización de una Colonia</h3>
+                    <p class="challenge-question">Si en una colonia marciana hay 100 personas y cada una necesita 3 litros de agua al día, ¿cuánta agua se necesita diariamente?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '2-5', 'C')">
+                            A) 30 litros
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-5', 'C')">
+                            B) 100 litros
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-5', 'C')">
+                            C) 300 litros
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '2-5', 'C')">
+                            D) 1000 litros
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-2-5">
+                        <p><strong>¡Incorrecto!</strong> Si cada persona necesita 3 litros al día, 100 personas necesitarán 100 * 3 = 300 litros diarios.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 2 - Números y operaciones).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-2-5">
+                        <p><strong>¡Correcto!</strong> 100 personas * 3 litros/persona = 300 litros diarios.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 2 - Números y operaciones).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 3 (Aplicación)</div>
+                </div>
+
+                <div class="navigation">
+                    <button id="prev-2" onclick="prevChallenge('2')">Anterior</button>
+                    <button id="next-2" onclick="nextChallenge('2')">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Sala 3: La Torre de Matemáticas -->
+            <div class="room room-3" id="room-3">
+                <h2 class="room-title">📊 Sala 3: La Torre de Matemáticas</h2>
+                <p>Resuelve estos retos de cálculo, interpretación de gráficos y modelización para activar el sistema de navegación de la astronave.</p>
+
+                <div class="challenge active" id="challenge-3-1">
+                    <h3 class="challenge-title">Reto 1: Cálculo de Distancia</h3>
+                    <p class="challenge-question">Si la distancia entre la Tierra y Marte es de 54,6 millones de km y un cohete viaja a 20.000 km/h, ¿cuántos días tardará en llegar?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '3-1', 'B')">
+                            A) 113 días
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-1', 'B')">
+                            B) 113.25 días
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-1', 'B')">
+                            C) 273 días
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-1', 'B')">
+                            D) 2730 días
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-3-1">
+                        <p><strong>¡Incorrecto!</strong> El tiempo en horas es 54.600.000 km / 20.000 km/h = 2730 horas. Para convertir a días: 2730 / 24 = 113.75 días.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 2 - Números y operaciones).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-3-1">
+                        <p><strong>¡Correcto!</strong> 54.600.000 km / 20.000 km/h = 2730 horas. 2730 horas / 24 = 113.75 días.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 2 - Números y operaciones).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 3 (Aplicación)</div>
+                </div>
+
+                <div class="challenge" id="challenge-3-2">
+                    <h3 class="challenge-title">Reto 2: Interpretación de Gráficos</h3>
+                    <p class="challenge-question">En un gráfico de temperatura vs. tiempo, si la línea sube de forma constante, ¿qué indica?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '3-2', 'A')">
+                            A) La temperatura está aumentando de forma constante.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-2', 'A')">
+                            B) La temperatura está disminuyendo.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-2', 'A')">
+                            C) La temperatura se mantiene estable.
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-2', 'A')">
+                            D) La temperatura oscila.
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-3-2">
+                        <p><strong>¡Incorrecto!</strong> Si la línea sube de forma constante en un gráfico de temperatura vs. tiempo, indica que la temperatura está aumentando de manera constante.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 4 - Estadística y probabilidad).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-3-2">
+                        <p><strong>¡Correcto!</strong> Una línea ascendente constante en un gráfico de temperatura vs. tiempo indica que la temperatura está aumentando de forma constante.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 4 - Estadística y probabilidad).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 2 (Comprensión)</div>
+                </div>
+
+                <div class="challenge" id="challenge-3-3">
+                    <h3 class="challenge-title">Reto 3: Probabilidad</h3>
+                    <p class="challenge-question">Si la probabilidad de que un sistema de soporte vital falle es del 5%, ¿cuál es la probabilidad de que NO falle?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '3-3', 'D')">
+                            A) 5%
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-3', 'D')">
+                            B) 10%
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-3', 'D')">
+                            C) 90%
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-3', 'D')">
+                            D) 95%
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-3-3">
+                        <p><strong>¡Incorrecto!</strong> Si la probabilidad de que falle es del 5%, la probabilidad de que NO falle es 100% - 5% = 95%.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 4 - Estadística y probabilidad).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-3-3">
+                        <p><strong>¡Correcto!</strong> La probabilidad de que NO falle es 100% - 5% = 95%.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 4 - Estadística y probabilidad).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 3 (Aplicación)</div>
+                </div>
+
+                <div class="challenge" id="challenge-3-4">
+                    <h3 class="challenge-title">Reto 4: Modelización Matemática</h3>
+                    <p class="challenge-question">Si en una colonia marciana el consumo de oxígeno por persona es de 0.84 kg/día y hay 50 personas, ¿cuánto oxígeno se necesita al día?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '3-4', 'C')">
+                            A) 0.84 kg
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-4', 'C')">
+                            B) 4.2 kg
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-4', 'C')">
+                            C) 42 kg
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-4', 'C')">
+                            D) 84 kg
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-3-4">
+                        <p><strong>¡Incorrecto!</strong> 0.84 kg/persona * 50 personas = 42 kg/día.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 2 - Números y operaciones).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-3-4">
+                        <p><strong>¡Correcto!</strong> 0.84 kg/persona * 50 personas = 42 kg/día.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 2 - Números y operaciones).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 3 (Aplicación)</div>
+                </div>
+
+                <div class="challenge" id="challenge-3-5">
+                    <h3 class="challenge-title">Reto 5: Funciones de Crecimiento</h3>
+                    <p class="challenge-question">Si la población de una colonia marciana crece según la función P(t) = 100 * (1.02)^t, donde t es el tiempo en años, ¿cuál será la población después de 10 años?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, '3-5', 'B')">
+                            A) 102 personas
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-5', 'B')">
+                            B) 121.90 personas
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-5', 'B')">
+                            C) 1200 personas
+                        </div>
+                        <div class="option" onclick="checkAnswer(this, '3-5', 'B')">
+                            D) 2000 personas
+                        </div>
+                    </div>
+                    <div class="feedback incorrect" id="feedback-3-5">
+                        <p><strong>¡Incorrecto!</strong> P(10) = 100 * (1.02)^10 ≈ 121.90 personas.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 3 - Funciones).</p>
+                    </div>
+                    <div class="feedback correct" id="feedback-correct-3-5">
+                        <p><strong>¡Correcto!</strong> P(10) = 100 * (1.02)^10 ≈ 121.90 personas.</p>
+                        <p><strong>Conexión curricular:</strong> Matemáticas - Competencia matemática (Decreto 175/2022: Bloque 3 - Funciones).</p>
+                    </div>
+                    <div class="bloom-level">Nivel Bloom: 6 (Evaluación)</div>
+                </div>
+
+                <div class="navigation">
+                    <button id="prev-3" onclick="prevChallenge('3')">Anterior</button>
+                    <button id="next-3" onclick="finishGame()">Finalizar Misión</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="final-screen" id="final-screen">
+            <h1>¡Misión Cumplida!</h1>
+            <p>Has completado todos los retos y estás listo para colonizar Marte.</p>
+            <div class="score">Puntuación final: <span id="final-score">0</span> puntos</div>
+            <div class="time">Tiempo empleado: <span id="final-time">00:00</span></div>
+            <p>Recuerda: La exploración espacial es emocionante, pero cuidar nuestro planeta Tierra es igual de importante. ¡El futuro está en nuestras manos!</p>
+            <button onclick="restartGame()">Volver a Jugar</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentRoom = 1;
+        let currentChallenge = 1;
+        let score = 0;
+        let timeLeft = 0;
+        let timerInterval;
+        let startTime;
+
+        // Iniciar el juego
+        function startGame() {
+            startTime = new Date();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // Actualizar el temporizador
+        function updateTimer() {
+            const currentTime = new Date();
+            timeLeft = Math.floor((currentTime - startTime) / 1000);
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Verificar la respuesta
+        function checkAnswer(selectedOption, challengeId, correctAnswer) {
+            const optionLetter = selectedOption.textContent.trim().charAt(0);
+
+            // Marcar todas las opciones como incorrectas
+            const options = selectedOption.parentElement.querySelectorAll('.option');
+            options.forEach(option => {
+                option.classList.remove('correct', 'incorrect');
+            });
+
+            // Marcar la opción seleccionada
+            if (optionLetter === correctAnswer) {
+                selectedOption.classList.add('correct');
+                score += 10;
+                document.getElementById('score').textContent = score;
+                document.getElementById(`feedback-correct-${challengeId}`).classList.add('visible');
+            } else {
+                selectedOption.classList.add('incorrect');
+                document.getElementById(`feedback-${challengeId}`).classList.add('visible');
+            }
+        }
+
+        // Siguiente reto
+        function nextChallenge(room) {
+            const currentChallengeElement = document.getElementById(`challenge-${room}-${currentChallenge}`);
+            const nextChallengeElement = document.getElementById(`challenge-${room}-${currentChallenge + 1}`);
+
+            if (nextChallengeElement) {
+                currentChallengeElement.classList.remove('active');
+                nextChallengeElement.classList.add('active');
+                currentChallenge++;
+
+                // Actualizar botones de navegación
+                document.getElementById(`prev-${room}`).disabled = false;
+                if (!nextChallengeElement.nextElementSibling || !nextChallengeElement.nextElementSibling.classList.contains('challenge')) {
+                    document.getElementById(`next-${room}`).textContent = currentChallenge === 5 ? 'Siguiente Sala' : 'Siguiente';
+                }
+            } else {
+                // Pasar a la siguiente sala
+                document.getElementById(`room-${currentRoom}`).classList.remove('active');
+                currentRoom++;
+                currentChallenge = 1;
+                document.getElementById(`room-${currentRoom}`).classList.add('active');
+                document.getElementById(`challenge-${currentRoom}-1`).classList.add('active');
+
+                // Actualizar botones de navegación
+                document.getElementById(`prev-${currentRoom}`).disabled = true;
+                if (currentRoom === 3) {
+                    document.getElementById(`next-${currentRoom}`).textContent = 'Finalizar Misión';
+                }
+            }
+        }
+
+        // Retroceder un reto
+        function prevChallenge(room) {
+            const currentChallengeElement = document.getElementById(`challenge-${room}-${currentChallenge}`);
+            const prevChallengeElement = document.getElementById(`challenge-${room}-${currentChallenge - 1}`);
+
+            if (prevChallengeElement) {
+                currentChallengeElement.classList.remove('active');
+                prevChallengeElement.classList.add('active');
+                currentChallenge--;
+
+                // Actualizar botones de navegación
+                document.getElementById(`next-${room}`).textContent = 'Siguiente';
+                if (currentChallenge === 1) {
+                    document.getElementById(`prev-${room}`).disabled = true;
+                }
+            }
+        }
+
+        // Finalizar el juego
+        function finishGame() {
+            clearInterval(timerInterval);
+            const finalTime = document.getElementById('timer').textContent;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-time').textContent = finalTime;
+            document.querySelector('.room-container').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'flex';
+        }
+
+        // Reiniciar el juego
+        function restartGame() {
+            currentRoom = 1;
+            currentChallenge = 1;
+            score = 0;
+            timeLeft = 0;
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('timer').textContent = '00:00';
+
+            // Ocultar todas las preguntas de reflexión
+            document.querySelectorAll('.question').forEach(question => {
+                question.classList.remove('visible');
+            });
+
+            // Reiniciar las salas y retos
+            document.querySelectorAll('.room').forEach(room => {
+                room.classList.remove('active');
+            });
+            document.getElementById('room-1').classList.add('active');
+
+            document.querySelectorAll('.challenge').forEach(challenge => {
+                challenge.classList.remove('active');
+            });
+            document.getElementById('challenge-1-1').classList.add('active');
+
+            // Reiniciar los botones de navegación
+            document.getElementById('prev-1').disabled = true;
+            document.getElementById('next-1').textContent = 'Siguiente';
+            document.getElementById('prev-2').disabled = false;
+            document.getElementById('next-2').textContent = 'Siguiente';
+            document.getElementById('prev-3').disabled = false;
+            document.getElementById('next-3').textContent = 'Finalizar Misión';
+
+            // Reiniciar los estilos de las opciones
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('correct', 'incorrect');
+            });
+
+            // Ocultar la pantalla final
+            document.getElementById('final-screen').style.display = 'none';
+            document.querySelector('.room-container').style.display = 'block';
+
+            // Reiniciar el temporizador
+            startGame();
+        }
+
+        // Iniciar el juego al cargar la página
+        window.onload = function() {
+            startGame();
+        };
+    </script>
+</body>
+</html>
